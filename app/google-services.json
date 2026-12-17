@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "397503099853",
+    "project_id": "electris-diary",
+    "storage_bucket": "electris-diary.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:397503099853:android:e60938d8a33f69d530ca84",
+        "android_client_info": {
+          "package_name": "com.example.digitaldiary"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBAmgaFjJ98e_TWNayatTbHszB48uZ9Fc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

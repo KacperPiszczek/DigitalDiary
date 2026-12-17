@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">DigitalDiary</string>
+    <string name="diary_title">Diary totaly original title</string>
+    <string name="add_entry">add entry</string>
+    <string name="view_map">view map</string>
+
 </resources>
