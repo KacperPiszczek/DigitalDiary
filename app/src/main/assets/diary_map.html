@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Digital Diary Map</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        html, body, #map {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+        }
+
+        #emptyMessage {
+            position: absolute;
+            z-index: 1000;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            display: none;
+            font-family: sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="map"></div>
+<div id="emptyMessage">No diary entries with locations.</div>
+
+<script>
+    const map = L.map('map').setView([52.0, 19.0], 6);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(map);
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, function (char) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[char];
+        });
+    }
+
+    function displayEntries(entries) {
+        const markers = [];
+
+        entries.forEach(function (entry) {
+            const marker = L.marker([
+                entry.latitude,
+                entry.longitude
+            ]).addTo(map);
+
+            const title = escapeHtml(entry.title);
+            const place = escapeHtml(entry.placeName || 'Unknown location');
+
+            marker.bindPopup(
+                '<b>' + title + '</b><br>' + place
+            );
+
+            markers.push(marker);
+        });
+
+        if (markers.length > 0) {
+            const markerGroup = L.featureGroup(markers);
+            map.fitBounds(markerGroup.getBounds().pad(0.15));
+        } else {
+            document.getElementById('emptyMessage').style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>

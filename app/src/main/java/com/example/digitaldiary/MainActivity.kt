@@ -63,6 +63,11 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, AddEditEntryActivity::class.java)
             addEntryLauncher.launch(intent)
         }
+        findViewById<android.widget.Button>(R.id.btnViewMap).setOnClickListener {
+            startActivity(
+                Intent(this, MapActivity::class.java)
+            )
+        }
     }
 
     private fun initializeEntries() {

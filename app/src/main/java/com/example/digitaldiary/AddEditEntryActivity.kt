@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import com.example.digitaldiary.data.EntryRepository
 import com.example.digitaldiary.model.Entry
 import com.example.digitaldiary.utils.AudioRecorder
+import com.example.digitaldiary.utils.LocationHelper
 
 class AddEditEntryActivity : AppCompatActivity() {
 
@@ -44,6 +45,34 @@ class AddEditEntryActivity : AppCompatActivity() {
 
     private lateinit var btnRecordAudio: Button
     private lateinit var tvAudioStatus: TextView
+
+    private lateinit var locationHelper: LocationHelper
+    private lateinit var tvEntryLocation: TextView
+    private lateinit var btnAddLocation: Button
+
+    private var selectedLatitude: Double? = null
+    private var selectedLongitude: Double? = null
+    private var selectedPlaceName: String? = null
+
+    private val locationPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+
+            val granted =
+                permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                        permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+
+            if (granted) {
+                requestCurrentLocation()
+            } else {
+                Toast.makeText(
+                    this,
+                    R.string.location_permission_denied,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
 
     private val photoPickerLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -101,6 +130,15 @@ class AddEditEntryActivity : AppCompatActivity() {
         btnRecordAudio = findViewById(R.id.btnRecordAudio)
         tvAudioStatus = findViewById(R.id.tvAudioStatus)
 
+        locationHelper = LocationHelper(this)
+
+        tvEntryLocation = findViewById(R.id.tvEntryLocation)
+        btnAddLocation = findViewById(R.id.btnAddLocation)
+
+        btnAddLocation.setOnClickListener {
+            checkLocationPermissionAndGetLocation()
+        }
+
         btnRecordAudio.setOnClickListener {
 
             if (isRecording) {
@@ -141,6 +179,82 @@ class AddEditEntryActivity : AppCompatActivity() {
                 getString(R.string.edit_entry)
 
             loadExistingEntry()
+        }
+    }
+
+    private fun checkLocationPermissionAndGetLocation() {
+
+        val hasFinePermission =
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+
+        val hasCoarsePermission =
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasFinePermission || hasCoarsePermission) {
+            requestCurrentLocation()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    private fun requestCurrentLocation() {
+
+        btnAddLocation.isEnabled = false
+        btnAddLocation.text = getString(R.string.getting_location)
+
+        locationHelper.getCurrentLocation(
+
+            onSuccess = { result ->
+
+                selectedLatitude = result.latitude
+                selectedLongitude = result.longitude
+                selectedPlaceName = result.placeName
+
+                updateLocationDisplay()
+
+                btnAddLocation.isEnabled = true
+                btnAddLocation.text = getString(R.string.change_location)
+            },
+
+            onError = { message ->
+
+                Toast.makeText(
+                    this,
+                    message,
+                    Toast.LENGTH_LONG
+                ).show()
+
+                btnAddLocation.isEnabled = true
+                btnAddLocation.text = getString(R.string.add_location)
+            }
+        )
+    }
+
+    private fun updateLocationDisplay() {
+
+        tvEntryLocation.text = when {
+            selectedPlaceName != null -> selectedPlaceName
+
+            selectedLatitude != null && selectedLongitude != null -> {
+                getString(
+                    R.string.location_coordinates,
+                    selectedLatitude,
+                    selectedLongitude
+                )
+            }
+
+            else -> getString(R.string.location_not_set)
         }
     }
 
@@ -229,6 +343,12 @@ class AddEditEntryActivity : AppCompatActivity() {
                 titleInput.setText(entry.title)
                 textInput.setText(entry.text)
 
+                selectedLatitude = entry.latitude
+                selectedLongitude = entry.longitude
+                selectedPlaceName = entry.placeName
+
+                updateLocationDisplay()
+
                 entry.photoData?.let { photoData ->
                     selectedPhotoData = photoData
                     displayPhoto(photoData)
@@ -273,7 +393,10 @@ class AddEditEntryActivity : AppCompatActivity() {
                 title = title,
                 text = text,
                 photoData = selectedPhotoData,
-                audioData = selectedAudioData
+                audioData = selectedAudioData,
+                latitude = selectedLatitude,
+                longitude = selectedLongitude,
+                placeName = selectedPlaceName
             )
         } else {
             Entry(
@@ -281,7 +404,10 @@ class AddEditEntryActivity : AppCompatActivity() {
                 text = text,
                 createdAt = System.currentTimeMillis(),
                 photoData = selectedPhotoData,
-                audioData = selectedAudioData
+                audioData = selectedAudioData,
+                latitude = selectedLatitude,
+                longitude = selectedLongitude,
+                placeName = selectedPlaceName
             )
         }
 
