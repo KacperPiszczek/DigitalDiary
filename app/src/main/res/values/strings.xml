@@ -27,4 +27,11 @@
     <string name="entry_not_found">Entry could not be found.</string>
     <string name="load_entry_failed">Could not load entry: %1$s</string>
     <string name="back">Back</string>
+    <string name="photo_editor_title">Edit photo</string>
+    <string name="photo_overlay_hint">Text to draw on the photo</string>
+    <string name="text_size">Text size</string>
+    <string name="save_photo">Save photo</string>
+    <string name="photo_load_failed">Could not load the selected photo.</string>
+    <string name="no_photo_selected">No photo selected.</string>
+    <string name="photo_too_large">Photo is too large. Try a smaller image.</string>
 </resources>

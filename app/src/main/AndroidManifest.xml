@@ -27,6 +27,9 @@
         <activity
             android:name="EntryDetailsActivity"
             android:exported="false" />
+        <activity
+            android:name="PhotoEditorActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

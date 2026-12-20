@@ -8,6 +8,6 @@ data class Entry(
         var latitude: Double? = null,
         var longitude: Double? = null,
         var placeName: String? = null,
-        var photoUrl: String? = null,
+        var photoData: ByteArray? = null,
         var audioUrl: String? = null
 )

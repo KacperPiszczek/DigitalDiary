@@ -3,6 +3,7 @@ package com.example.digitaldiary.data
 
 import com.example.digitaldiary.model.Entry
 import com.example.digitaldiary.model.SampleData
+import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.FirebaseFirestore
 
 class EntryRepository {
@@ -27,7 +28,7 @@ class EntryRepository {
 
                 for (entry in sampleEntries) {
                     val document = entriesCollection.document(entry.id)
-                    batch.set(document, entry)
+                    batch.set(document, entry.toFirestoreMap())
                 }
 
                 batch.commit()
@@ -52,9 +53,8 @@ class EntryRepository {
             .get()
             .addOnSuccessListener { documents ->
 
-                val entries = documents.mapNotNull { document ->
-                    document.toObject(Entry::class.java)
-                        .copy(id = document.id)
+                val entries = documents.map { document ->
+                    documentToEntry(document)
                 }
 
                 onSuccess(entries)
@@ -73,7 +73,7 @@ class EntryRepository {
         val newEntry = entry.copy(id = entryId)
 
         entriesCollection.document(entryId)
-            .set(newEntry)
+            .set(newEntry.toFirestoreMap())
             .addOnSuccessListener {
                 onSuccess()
             }
@@ -91,9 +91,7 @@ class EntryRepository {
             .get()
             .addOnSuccessListener { document ->
                 if (document.exists()) {
-                    val entry = document.toObject(Entry::class.java)
-                        ?.copy(id = document.id)
-                    onSuccess(entry)
+                    onSuccess(documentToEntry(document))
                 } else {
                     onSuccess(null)
                 }
@@ -109,12 +107,42 @@ class EntryRepository {
         onError: (Exception) -> Unit
     ) {
         entriesCollection.document(entry.id)
-            .set(entry)
+            .set(entry.toFirestoreMap())
             .addOnSuccessListener {
                 onSuccess()
             }
             .addOnFailureListener { exception ->
                 onError(exception)
             }
+    }
+
+    private fun Entry.toFirestoreMap(): Map<String, Any?> {
+        return hashMapOf(
+            "id" to id,
+            "title" to title,
+            "text" to text,
+            "createdAt" to createdAt,
+            "latitude" to latitude,
+            "longitude" to longitude,
+            "placeName" to placeName,
+            "photoData" to photoData?.let { Blob.fromBytes(it) },
+            "audioUrl" to audioUrl
+        )
+    }
+
+    private fun documentToEntry(
+        document: com.google.firebase.firestore.DocumentSnapshot
+    ): Entry {
+        return Entry(
+            id = document.id,
+            title = document.getString("title") ?: "",
+            text = document.getString("text") ?: "",
+            createdAt = document.getLong("createdAt") ?: 0L,
+            latitude = document.getDouble("latitude"),
+            longitude = document.getDouble("longitude"),
+            placeName = document.getString("placeName"),
+            photoData = document.getBlob("photoData")?.toBytes(),
+            audioUrl = document.getString("audioUrl")
+        )
     }
 }

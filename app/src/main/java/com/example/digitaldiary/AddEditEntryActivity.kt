@@ -1,10 +1,15 @@
 package com.example.digitaldiary
 
+import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.example.digitaldiary.data.EntryRepository
 import com.example.digitaldiary.model.Entry
@@ -21,8 +26,38 @@ class AddEditEntryActivity : AppCompatActivity() {
     private lateinit var saveButton: Button
     private lateinit var cancelButton: Button
 
+    private lateinit var photoPreview: ImageView
+
     private var entryId: String? = null
     private var existingEntry: Entry? = null
+
+    private var selectedPhotoData: ByteArray? = null
+
+    private val photoPickerLauncher =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null) {
+                val intent = Intent(this, PhotoEditorActivity::class.java)
+                intent.putExtra(
+                    PhotoEditorActivity.EXTRA_IMAGE_URI,
+                    uri.toString()
+                )
+                photoEditorLauncher.launch(intent)
+            }
+        }
+
+    private val photoEditorLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val photoData = result.data?.getByteArrayExtra(
+                    PhotoEditorActivity.EXTRA_EDITED_PHOTO
+                )
+
+                if (photoData != null) {
+                    selectedPhotoData = photoData
+                    displayPhoto(photoData)
+                }
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,9 +69,14 @@ class AddEditEntryActivity : AppCompatActivity() {
         textInput = findViewById(R.id.etEntryText)
         saveButton = findViewById(R.id.btnSaveEntry)
         cancelButton = findViewById(R.id.btnCancel)
+        photoPreview = findViewById(R.id.ivEntryPhoto)
 
         cancelButton.setOnClickListener {
             finish()
+        }
+
+        findViewById<Button>(R.id.btnAddPhoto).setOnClickListener {
+            photoPickerLauncher.launch("image/*")
         }
 
         saveButton.setOnClickListener {
@@ -49,6 +89,19 @@ class AddEditEntryActivity : AppCompatActivity() {
                 getString(R.string.edit_entry)
 
             loadExistingEntry()
+        }
+    }
+
+    private fun displayPhoto(photoData: ByteArray) {
+        val bitmap = BitmapFactory.decodeByteArray(
+            photoData,
+            0,
+            photoData.size
+        )
+
+        if (bitmap != null) {
+            photoPreview.setImageBitmap(bitmap)
+            photoPreview.visibility = View.VISIBLE
         }
     }
 
@@ -71,6 +124,12 @@ class AddEditEntryActivity : AppCompatActivity() {
                 existingEntry = entry
                 titleInput.setText(entry.title)
                 textInput.setText(entry.text)
+
+                entry.photoData?.let { photoData ->
+                    selectedPhotoData = photoData
+                    displayPhoto(photoData)
+                }
+
                 saveButton.isEnabled = true
             },
             onError = { exception ->
@@ -101,13 +160,15 @@ class AddEditEntryActivity : AppCompatActivity() {
         val entry = if (existingEntry != null) {
             existingEntry!!.copy(
                 title = title,
-                text = text
+                text = text,
+                photoData = selectedPhotoData
             )
         } else {
             Entry(
                 title = title,
                 text = text,
-                createdAt = System.currentTimeMillis()
+                createdAt = System.currentTimeMillis(),
+                photoData = selectedPhotoData
             )
         }
 

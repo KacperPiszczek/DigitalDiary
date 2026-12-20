@@ -1,9 +1,11 @@
 package com.example.digitaldiary
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -95,6 +97,23 @@ class EntryDetailsActivity : AppCompatActivity() {
                     locationView.text = entry.placeName
                 } else {
                     locationView.visibility = View.GONE
+                }
+
+                val photoView: ImageView = findViewById(R.id.ivDetailsPhoto)
+
+                if (entry.photoData != null) {
+                    val bitmap = BitmapFactory.decodeByteArray(
+                        entry.photoData,
+                        0,
+                        entry.photoData!!.size
+                    )
+
+                    if (bitmap != null) {
+                        photoView.setImageBitmap(bitmap)
+                        photoView.visibility = View.VISIBLE
+                    }
+                } else {
+                    photoView.visibility = View.GONE
                 }
 
             },
