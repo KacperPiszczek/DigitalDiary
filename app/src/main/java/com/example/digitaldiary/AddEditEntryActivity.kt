@@ -1,6 +1,8 @@
 package com.example.digitaldiary
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
@@ -11,8 +13,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.example.digitaldiary.data.EntryRepository
 import com.example.digitaldiary.model.Entry
+import com.example.digitaldiary.utils.AudioRecorder
 
 class AddEditEntryActivity : AppCompatActivity() {
 
@@ -32,6 +36,14 @@ class AddEditEntryActivity : AppCompatActivity() {
     private var existingEntry: Entry? = null
 
     private var selectedPhotoData: ByteArray? = null
+
+    private val audioRecorder = AudioRecorder()
+
+    private var isRecording = false
+    private var selectedAudioData: ByteArray? = null
+
+    private lateinit var btnRecordAudio: Button
+    private lateinit var tvAudioStatus: TextView
 
     private val photoPickerLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -59,6 +71,22 @@ class AddEditEntryActivity : AppCompatActivity() {
             }
         }
 
+    private val audioPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+
+            if (granted) {
+                startAudioRecording()
+            } else {
+                Toast.makeText(
+                    this,
+                    R.string.microphone_permission_denied,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_editentry)
@@ -70,6 +98,30 @@ class AddEditEntryActivity : AppCompatActivity() {
         saveButton = findViewById(R.id.btnSaveEntry)
         cancelButton = findViewById(R.id.btnCancel)
         photoPreview = findViewById(R.id.ivEntryPhoto)
+        btnRecordAudio = findViewById(R.id.btnRecordAudio)
+        tvAudioStatus = findViewById(R.id.tvAudioStatus)
+
+        btnRecordAudio.setOnClickListener {
+
+            if (isRecording) {
+                finishAudioRecording()
+
+            } else {
+                val permissionGranted =
+                    ContextCompat.checkSelfPermission(
+                        this,
+                        Manifest.permission.RECORD_AUDIO
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                if (permissionGranted) {
+                    startAudioRecording()
+                } else {
+                    audioPermissionLauncher.launch(
+                        Manifest.permission.RECORD_AUDIO
+                    )
+                }
+            }
+        }
 
         cancelButton.setOnClickListener {
             finish()
@@ -90,6 +142,58 @@ class AddEditEntryActivity : AppCompatActivity() {
 
             loadExistingEntry()
         }
+    }
+
+    private fun startAudioRecording() {
+        try {
+            audioRecorder.startRecording(this) {
+
+                runOnUiThread {
+                    finishAudioRecording()
+                }
+            }
+
+            isRecording = true
+
+            btnRecordAudio.setText(R.string.stop_recording)
+            tvAudioStatus.setText(R.string.recording_in_progress)
+
+        } catch (e: Exception) {
+            audioRecorder.release()
+
+            Toast.makeText(
+                this,
+                R.string.recording_failed,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun finishAudioRecording() {
+
+        val audioBytes = audioRecorder.stopRecording()
+
+        isRecording = false
+        btnRecordAudio.setText(R.string.start_recording)
+
+        if (audioBytes == null || audioBytes.isEmpty()) {
+            Toast.makeText(
+                this,
+                R.string.recording_failed,
+                Toast.LENGTH_SHORT
+            ).show()
+
+            return
+        }
+
+        selectedAudioData = audioBytes
+
+        tvAudioStatus.setText(R.string.recording_saved)
+    }
+
+    override fun onDestroy() {
+        audioRecorder.release()
+        super.onDestroy()
     }
 
     private fun displayPhoto(photoData: ByteArray) {
@@ -129,6 +233,13 @@ class AddEditEntryActivity : AppCompatActivity() {
                     selectedPhotoData = photoData
                     displayPhoto(photoData)
                 }
+                selectedAudioData = entry.audioData
+
+                tvAudioStatus.text = if (selectedAudioData != null) {
+                    getString(R.string.recording_saved)
+                } else {
+                    ""
+                }
 
                 saveButton.isEnabled = true
             },
@@ -161,15 +272,31 @@ class AddEditEntryActivity : AppCompatActivity() {
             existingEntry!!.copy(
                 title = title,
                 text = text,
-                photoData = selectedPhotoData
+                photoData = selectedPhotoData,
+                audioData = selectedAudioData
             )
         } else {
             Entry(
                 title = title,
                 text = text,
                 createdAt = System.currentTimeMillis(),
-                photoData = selectedPhotoData
+                photoData = selectedPhotoData,
+                audioData = selectedAudioData
             )
+        }
+
+        val totalMediaSize =
+            (selectedPhotoData?.size ?: 0) +
+                    (selectedAudioData?.size ?: 0)
+
+        if (totalMediaSize > 850 * 1024) {
+            Toast.makeText(
+                this,
+                R.string.media_too_large,
+                Toast.LENGTH_LONG
+            ).show()
+
+            return
         }
 
         saveButton.isEnabled = false

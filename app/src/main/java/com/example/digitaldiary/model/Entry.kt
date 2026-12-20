@@ -9,5 +9,5 @@ data class Entry(
         var longitude: Double? = null,
         var placeName: String? = null,
         var photoData: ByteArray? = null,
-        var audioUrl: String? = null
+        var audioData: ByteArray? = null
 )

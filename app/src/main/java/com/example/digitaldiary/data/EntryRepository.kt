@@ -126,7 +126,7 @@ class EntryRepository {
             "longitude" to longitude,
             "placeName" to placeName,
             "photoData" to photoData?.let { Blob.fromBytes(it) },
-            "audioUrl" to audioUrl
+            "audioData" to audioData?.let { Blob.fromBytes(it) }
         )
     }
 
@@ -142,7 +142,7 @@ class EntryRepository {
             longitude = document.getDouble("longitude"),
             placeName = document.getString("placeName"),
             photoData = document.getBlob("photoData")?.toBytes(),
-            audioUrl = document.getString("audioUrl")
+            audioData = document.getBlob("audioData")?.toBytes()
         )
     }
 }

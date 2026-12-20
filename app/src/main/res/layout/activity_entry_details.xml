@@ -80,12 +80,11 @@
             android:contentDescription="@string/entry_photo_preview"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/tvDetailsAudio"
-            android:layout_width="match_parent"
+        <Button
+            android:id="@+id/btnPlayAudio"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:textSize="16sp"
+            android:text="@string/play_recording"
             android:visibility="gone" />
 
     </LinearLayout>

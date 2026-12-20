@@ -34,4 +34,15 @@
     <string name="photo_load_failed">Could not load the selected photo.</string>
     <string name="no_photo_selected">No photo selected.</string>
     <string name="photo_too_large">Photo is too large. Try a smaller image.</string>
+    <string name="start_recording">Start recording</string>
+    <string name="stop_recording">Stop recording</string>
+    <string name="recording_in_progress">Recording... Maximum 30 seconds</string>
+    <string name="recording_saved">Voice recording attached</string>
+    <string name="recording_failed">Could not save the recording.</string>
+    <string name="microphone_permission_denied">Microphone permission is required.</string>
+    <string name="media_too_large">The photo and recording are too large to save together.</string>
+    <string name="play_recording">Play recording</string>
+    <string name="stop_playback">Stop playback</string>
+    <string name="no_audio_available">No recording attached</string>
+    <string name="audio_playback_error">Could not play the recording.</string>
 </resources>

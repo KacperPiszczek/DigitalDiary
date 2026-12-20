@@ -2,6 +2,7 @@ package com.example.digitaldiary
 
 import android.content.Intent
 import android.graphics.BitmapFactory
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -11,6 +12,8 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.example.digitaldiary.data.EntryRepository
+import com.example.digitaldiary.model.Entry
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -28,6 +31,12 @@ class EntryDetailsActivity : AppCompatActivity() {
     private lateinit var dateView: TextView
     private lateinit var locationView: TextView
     private lateinit var textView: TextView
+
+    private var mediaPlayer: MediaPlayer? = null
+    private var audioFile: File? = null
+    private lateinit var btnPlayAudio: Button
+
+    private var currentEntry: Entry? = null
 
     private val editEntryLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -49,6 +58,15 @@ class EntryDetailsActivity : AppCompatActivity() {
         dateView = findViewById(R.id.tvDetailsDate)
         locationView = findViewById(R.id.tvDetailsLocation)
         textView = findViewById(R.id.tvDetailsText)
+        btnPlayAudio = findViewById(R.id.btnPlayAudio)
+
+        btnPlayAudio.setOnClickListener {
+            if (mediaPlayer?.isPlaying == true) {
+                stopAudioPlayback()
+            } else {
+                playAudio()
+            }
+        }
 
         if (entryId.isEmpty()) {
             finish()
@@ -68,6 +86,63 @@ class EntryDetailsActivity : AppCompatActivity() {
         loadEntry()
 
     }
+    private fun playAudio() {
+        val entry = currentEntry ?: return
+        val audioBytes = entry.audioData
+
+        if (audioBytes == null || audioBytes.isEmpty()) {
+            Toast.makeText(this, R.string.no_audio_available, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        try {
+            stopAudioPlayback()
+
+            val file = File(cacheDir, "entry_recording.m4a")
+            file.writeBytes(audioBytes)
+            audioFile = file
+
+            mediaPlayer = MediaPlayer().apply {
+                setDataSource(file.absolutePath)
+
+                setOnCompletionListener {
+                    stopAudioPlayback()
+                }
+
+                prepare()
+                start()
+            }
+
+            btnPlayAudio.setText(R.string.stop_playback)
+
+        } catch (e: Exception) {
+            stopAudioPlayback()
+            Toast.makeText(this, R.string.audio_playback_error, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun stopAudioPlayback() {
+        mediaPlayer?.let {
+            try {
+                if (it.isPlaying) {
+                    it.stop()
+                }
+            } catch (_: IllegalStateException) {
+            }
+
+            it.release()
+        }
+
+        mediaPlayer = null
+        audioFile?.delete()
+        audioFile = null
+
+        btnPlayAudio.setText(R.string.play_recording)
+    }
+    override fun onDestroy() {
+        stopAudioPlayback()
+        super.onDestroy()
+    }
 
     private fun loadEntry() {
         repository.getEntry(
@@ -82,6 +157,9 @@ class EntryDetailsActivity : AppCompatActivity() {
                     finish()
                     return@getEntry
                 }
+                currentEntry = entry
+                btnPlayAudio.visibility =
+                    if (entry.audioData != null) View.VISIBLE else View.GONE
 
                 titleView.text = entry.title
                 textView.text = entry.text
