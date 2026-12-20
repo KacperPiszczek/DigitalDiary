@@ -21,6 +21,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="AddEditEntryActivity"
+            android:exported="false" />
+        <activity
+            android:name="EntryDetailsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

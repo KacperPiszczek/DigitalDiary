@@ -1,8 +1,11 @@
 package com.example.digitaldiary
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -13,9 +16,22 @@ import com.example.digitaldiary.data.EntryRepository
 
 class MainActivity : AppCompatActivity() {
 
+    private val entryDetailsLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                loadEntries()
+            }
+        }
     private lateinit var repository: EntryRepository
     private lateinit var recyclerView: RecyclerView
     private lateinit var entryAdapter: EntryAdapter
+
+    private val addEntryLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                loadEntries()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +56,13 @@ class MainActivity : AppCompatActivity() {
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         initializeEntries()
+
+        val addButton: Button = findViewById(R.id.btnAddEntry)
+
+        addButton.setOnClickListener {
+            val intent = Intent(this, AddEditEntryActivity::class.java)
+            addEntryLauncher.launch(intent)
+        }
     }
 
     private fun initializeEntries() {
@@ -68,13 +91,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadEntries() {
-
         repository.loadEntries(
             onSuccess = { entries ->
+                entryAdapter = EntryAdapter(entries) { entry ->
+                    val intent = Intent(this, EntryDetailsActivity::class.java)
+                    intent.putExtra(EntryDetailsActivity.EXTRA_ENTRY_ID, entry.id)
+                    entryDetailsLauncher.launch(intent)
+                }
 
-                entryAdapter = EntryAdapter(entries)
                 recyclerView.adapter = entryAdapter
-
             },
             onError = { exception ->
                 Toast.makeText(

@@ -63,4 +63,58 @@ class EntryRepository {
                 onError(exception)
             }
     }
+
+    fun addEntry(
+        entry: Entry,
+        onSuccess: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val entryId = java.util.UUID.randomUUID().toString()
+        val newEntry = entry.copy(id = entryId)
+
+        entriesCollection.document(entryId)
+            .set(newEntry)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                onError(exception)
+            }
+    }
+
+    fun getEntry(
+        entryId: String,
+        onSuccess: (Entry?) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        entriesCollection.document(entryId)
+            .get()
+            .addOnSuccessListener { document ->
+                if (document.exists()) {
+                    val entry = document.toObject(Entry::class.java)
+                        ?.copy(id = document.id)
+                    onSuccess(entry)
+                } else {
+                    onSuccess(null)
+                }
+            }
+            .addOnFailureListener { exception ->
+                onError(exception)
+            }
+    }
+
+    fun updateEntry(
+        entry: Entry,
+        onSuccess: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        entriesCollection.document(entry.id)
+            .set(entry)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                onError(exception)
+            }
+    }
 }

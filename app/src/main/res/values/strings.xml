@@ -3,5 +3,28 @@
     <string name="diary_title">Diary totaly original title</string>
     <string name="add_entry">add entry</string>
     <string name="view_map">view map</string>
-
+    <string name="new_entry">New diary entry</string>
+    <string name="entry_title_label">Title</string>
+    <string name="entry_title_hint">Give your entry a title...</string>
+    <string name="entry_text_label">Entry content</string>
+    <string name="entry_text_hint">Write about your day...</string>
+    <string name="location_label">Location</string>
+    <string name="location_not_added">Location not added yet</string>
+    <string name="get_current_location">Get current location</string>
+    <string name="photo_label">Photo</string>
+    <string name="entry_photo_preview">Entry photo preview</string>
+    <string name="add_photo">Add photo</string>
+    <string name="audio_label">Audio recording</string>
+    <string name="no_audio_recording">No recording attached</string>
+    <string name="record_audio">Record audio</string>
+    <string name="cancel">Cancel</string>
+    <string name="save_entry">Save entry</string>
+    <string name="entry_title_required">Please enter a title.</string>
+    <string name="entry_text_required">Please write something in your entry.</string>
+    <string name="entry_saved">Entry saved successfully!</string>
+    <string name="save_failed">Could not save entry: %1$s</string>
+    <string name="edit_entry">Edit entry</string>
+    <string name="entry_not_found">Entry could not be found.</string>
+    <string name="load_entry_failed">Could not load entry: %1$s</string>
+    <string name="back">Back</string>
 </resources>

@@ -12,7 +12,8 @@ import java.util.Date
 import java.util.Locale
 
 class EntryAdapter(
-    private val entries: List<Entry>
+    private val entries: List<Entry>,
+    private val onEntryClick: (Entry) -> Unit
 ) : RecyclerView.Adapter<EntryAdapter.EntryViewHolder>() {
 
     class EntryViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -46,6 +47,9 @@ class EntryAdapter(
             holder.location.text = entry.placeName
         } else {
             holder.location.visibility = View.GONE
+        }
+        holder.itemView.setOnClickListener {
+            onEntryClick(entry)
         }
     }
 
