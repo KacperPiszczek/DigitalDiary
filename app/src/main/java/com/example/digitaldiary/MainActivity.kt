@@ -26,6 +26,10 @@ import com.example.digitaldiary.utils.GeofenceHelper
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_PIN_VERIFIED = "pin_verified"
+    }
+
     private val entryDetailsLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
@@ -100,6 +104,18 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val pinVerified = intent.getBooleanExtra(
+            EXTRA_PIN_VERIFIED,
+            false
+        )
+
+        if (!pinVerified) {
+            startActivity(Intent(this, PinActivity::class.java))
+            finish()
+            return
+        }
+
         Log.d("GeofenceTrace", "MainActivity started")
 
         enableEdgeToEdge()
@@ -129,6 +145,13 @@ class MainActivity : AppCompatActivity() {
         addButton.setOnClickListener {
             val intent = Intent(this, AddEditEntryActivity::class.java)
             addEntryLauncher.launch(intent)
+        }
+        findViewById<Button>(R.id.btnChangePin).setOnClickListener {
+            startActivity(
+                Intent(this, PinActivity::class.java).apply {
+                    putExtra(PinActivity.EXTRA_CHANGE_PIN, true)
+                }
+            )
         }
         findViewById<android.widget.Button>(R.id.btnViewMap).setOnClickListener {
             startActivity(

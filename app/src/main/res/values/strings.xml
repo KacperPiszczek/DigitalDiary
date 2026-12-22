@@ -51,4 +51,26 @@
     <string name="location_not_set">No location added</string>
     <string name="location_permission_denied">Location permission was denied.</string>
     <string name="location_coordinates">Coordinates: %1$.5f, %2$.5f</string>
+    <string name="pin_title">Diary Security</string>
+    <string name="pin_description">Protect your diary with a PIN.</string>
+    <string name="current_pin">Current PIN</string>
+    <string name="enter_pin">Enter PIN</string>
+    <string name="confirm_pin">Confirm PIN</string>
+    <string name="continue_button">Continue</string>
+    <string name="create_pin_title">Create your PIN</string>
+    <string name="create_pin_description">Choose a PIN containing 4 to 8 digits.</string>
+    <string name="save_pin">Save PIN</string>
+    <string name="change_pin_title">Change your PIN</string>
+    <string name="change_pin_description">Enter your current PIN and choose a new one.</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="unlock_diary_title">Unlock your diary</string>
+    <string name="unlock_diary_description">Enter your PIN to access your diary.</string>
+    <string name="unlock_diary">Unlock</string>
+    <string name="pins_do_not_match">The PINs do not match.</string>
+    <string name="pin_created">PIN created successfully.</string>
+    <string name="pin_changed">PIN changed successfully.</string>
+    <string name="enter_pin_error">Please enter your PIN.</string>
+    <string name="incorrect_pin">Incorrect PIN.</string>
+    <string name="pin_requirements">PIN must contain 4 to 8 digits.</string>
+
 </resources>
